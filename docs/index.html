@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Supplement-Tracker</title>
+<meta name="theme-color" content="#1240e0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Supplements">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0f1f,#eef1ff);--mute:light-dark(#5b6178,#9aa1bd);
+--co:#1240e0;--coSoft:light-dark(#eef2ff,#141a33);--line:light-dark(#dfe3f2,#232a45);--acc:#ff5a3c;--band:light-dark(#1240e0,#0f1a4d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:640px;margin:0 auto}
+header{background:var(--band);color:#fff;padding-top:max(28px,env(safe-area-inset-top,0px));padding-bottom:30px}
+header .date{margin:0;font-size:15px;opacity:.8}
+header h1{margin:6px 0 18px;font-size:clamp(34px,9vw,50px);line-height:1.05;font-weight:600}
+.meter{display:flex;gap:6px;height:14px}
+.meter i{flex:1;border-radius:7px;background:rgba(255,255,255,.22)}
+.meter i.on{background:#fff}
+.meter.full i.on{background:var(--acc)}
+.hstats{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:16px;font-size:15px}
+.hstats b{font-family:"Space Grotesk",sans-serif;font-size:26px;font-weight:600;display:block;line-height:1.1}
+main{padding-top:8px;padding-bottom:40px}
+.item{border-bottom:1px solid var(--line);padding:18px 0}
+.row{display:flex;align-items:center;gap:16px}
+.box{flex:none;width:52px;height:52px;border-radius:10px;border:3px solid var(--co);background:transparent;padding:0;cursor:pointer;display:grid;place-items:center;transition:transform .15s}
+.box svg{width:30px;height:30px;stroke:#fff;stroke-width:4;stroke-linecap:round;visibility:hidden}
+.box.on{background:var(--co)}
+.box.on svg{visibility:visible}
+.box:active{transform:scale(.92)}
+.box:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.nm{flex:1}
+.nm h2{margin:0;font-size:21px;font-weight:600;line-height:1.2}
+.nm p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.st{text-align:right;flex:none}
+.st .num{font-size:30px;font-weight:700;line-height:1;color:var(--co)}
+.item.done .st .num{color:var(--acc)}
+.st small{display:block;color:var(--mute);font-size:13px}
+.empty{padding:40px 0;color:var(--mute)}
+.grp{display:flex;align-items:baseline;justify-content:space-between;margin:26px 0 0;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.grp h3{margin:0;font:600 24px/1.1 "Space Grotesk",Inter,sans-serif}
+.grp span{color:var(--mute);font-size:15px}
+.grp.all span{color:var(--acc);font-weight:600}
+.list input[type=time]{width:112px;height:44px;padding:0 8px}
+.rems{list-style:none;margin:0 0 16px;padding:0}
+.rems li{display:flex;gap:14px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}
+.rems b{font:600 22px "Space Grotesk",Inter,sans-serif;color:var(--co);flex:none;width:72px}
+section.cfg{background:var(--coSoft);padding-top:28px;padding-bottom:max(40px,env(safe-area-inset-bottom,0px))}
+.cfg h2{margin:0 0 10px;font-size:22px}
+.cfg p{margin:0 0 14px;color:var(--mute);font-size:15px}
+.cfg .blk+.blk{margin-top:32px}
+form,.line{display:flex;flex-wrap:wrap;gap:10px}
+input{font:16px Inter,sans-serif;height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=text]{flex:1 1 160px}
+.btn{height:48px;padding:0 20px;border-radius:24px;border:0;background:var(--co);color:#fff;font:600 16px Inter,sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--co);border:2px solid var(--co)}
+.list{list-style:none;margin:16px 0 0;padding:0}
+.list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.list li span{flex:1}
+.list li small{color:var(--mute)}
+.x{width:44px;height:44px;border-radius:22px;border:0;background:transparent;color:var(--mute);font-size:22px;cursor:pointer}
+.mv{width:36px;height:44px;border:0;background:transparent;color:var(--mute);font-size:17px;cursor:pointer}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+#toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 10px 10px 18px;border-radius:26px;display:none;align-items:center;gap:12px;font-size:15px;z-index:5;max-width:calc(100vw - 32px)}
+#toast.show{display:flex}
+#toast button{background:transparent;border:0;color:var(--acc);font:600 15px Inter,sans-serif;height:36px;padding:0 10px;cursor:pointer}
+#sync{font-size:13px;opacity:.75;margin-top:14px}
+#gate{display:none}#gate.show{display:block}
+.ok{color:var(--co);font-weight:600}
+.warn{color:var(--acc);font-weight:600}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+  <p class="date" id="date">Heute</p>
+  <h1 id="head">Supplements</h1>
+  <div class="meter" id="meter"></div>
+  <div class="hstats">
+    <div><b class="num" id="allStreak">0</b>Tage alles genommen</div>
+    <div><b class="num" id="best">0</b>längste Streak</div>
+  </div>
+  <div id="sync">Lädt …</div>
+</div></header>
+
+<section class="band" id="gate"><div class="in" style="padding:28px 0">
+  <h2 style="font:600 24px 'Space Grotesk',Inter,sans-serif;margin:0 0 8px">Zugangscode eingeben</h2>
+  <p style="margin:0 0 14px;color:var(--mute)">Einmalig nötig, damit nur du deine Daten siehst.</p>
+  <form id="keyForm"><input type="text" id="keyIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Code" aria-label="Zugangscode"><button class="btn" type="submit">Speichern</button></form>
+</div></section>
+
+<main class="band"><div class="in" id="items"></div></main>
+
+<section class="cfg band"><div class="in">
+  <div class="blk">
+    <h2>Präparate</h2>
+    <form id="add">
+      <input type="text" id="nName" placeholder="Name, z. B. Vitamin D" required aria-label="Name">
+      <input type="text" id="nDose" placeholder="Dosis, z. B. 5 g" aria-label="Dosis">
+      <input type="time" id="nTime" value="08:00" aria-label="Uhrzeit">
+      <button class="btn" type="submit">Hinzufügen</button>
+    </form>
+    <ul class="list" id="list"></ul>
+  </div>
+  <div class="blk">
+    <h2>Mitteilungen</h2>
+    <p>Zu jeder Uhrzeit bekommst du eine Mitteilung, aber nur, wenn dort noch etwas offen ist. Die Uhrzeit änderst du direkt beim Präparat.</p>
+    <ul class="rems" id="rems"></ul>
+    <div class="line">
+      <button class="btn" id="pushOn" type="button">Mitteilungen aktivieren</button>
+      <button class="btn ghost" id="pushTest" type="button" hidden>Test-Mitteilung</button>
+    </div>
+    <div class="note" id="pushNote"></div>
+  </div>
+</div></section>
+
+<div id="toast" role="status"><span id="tMsg"></span><button id="tUndo" type="button">Rückgängig</button></div>
+
+<script src="config.js"></script>
+<script>
+{
+const LS='supp.v1',CFG=window.APP_CONFIG||{};
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+let S={items:[],remind:'08:00',days:{}};
+try{const c=JSON.parse(localStorage.getItem(LS)||'null');if(c&&Array.isArray(c.items))S=Object.assign(S,c)}catch(e){}
+let KEY='';try{KEY=localStorage.getItem('supp.key')||''}catch(e){}
+const hk=new URLSearchParams(location.hash.slice(1)).get('k')||new URLSearchParams(location.search).get('k');
+if(hk){KEY=hk;try{localStorage.setItem('supp.key',hk)}catch(e){}history.replaceState(null,'',location.pathname)}
+let db=true,cfgLoaded=false;
+async function api(op,body={}){
+  const r=await fetch(CFG.api,{method:'POST',headers:{'Content-Type':'application/json','x-app-key':KEY},body:JSON.stringify({op,...body})});
+  if(r.status===401){showGate(true);throw new Error('key')}
+  const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j;
+}
+function showGate(on){$('gate').classList.toggle('show',on)}
+const cache=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+
+const has=(d,id)=>(S.days[d]||[]).includes(id);
+function streak(id){
+  let d=new Date();if(!has(key(d),id))d=addDays(d,-1);
+  let n=0;while(has(key(d),id)){n++;d=addDays(d,-1)}return n;
+}
+function allOn(k){return S.items.length>0&&S.items.every(i=>has(k,i.id))}
+function allStreak(){let d=new Date();if(!allOn(key(d)))d=addDays(d,-1);let n=0;while(allOn(key(d))){n++;d=addDays(d,-1)}return n}
+function best(){
+  const ks=Object.keys(S.days).sort();let b=0;
+  for(const it of S.items){let run=0,prev=null;for(const k of ks){if(!has(k,it.id))continue;const p=prev&&key(addDays(new Date(prev+'T12:00'),1))===k;run=p?run+1:1;prev=k;b=Math.max(b,run)}}
+  return b;
+}
+
+const tOf=i=>/^\d\d:\d\d$/.test(i.time||'')?i.time:(S.remind||'08:00');
+function groups(){const m={};for(const i of S.items){i.time=tOf(i);(m[i.time]=m[i.time]||[]).push(i)}return Object.keys(m).sort().map(time=>({time,items:m[time]}))}
+const part=t=>{const h=+t.slice(0,2);return h<11?'Morgens':h<14?'Mittags':h<18?'Nachmittags':'Abends'};
+function render(){
+  const now=new Date(),t=key(now);
+  $('date').textContent=now.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+  const done=S.items.filter(i=>has(t,i.id)).length,tot=S.items.length;
+  $('head').textContent=tot===0?'Noch nichts angelegt':done===tot?'Alles genommen':`${done} von ${tot} genommen`;
+  const m=$('meter');m.className='meter'+(tot&&done===tot?' full':'');
+  m.innerHTML=S.items.map(i=>`<i class="${has(t,i.id)?'on':''}"></i>`).join('');
+  $('allStreak').textContent=allStreak();$('best').textContent=best();
+  const gs=groups();
+  $('items').innerHTML=tot?gs.map(g=>{
+    const n=g.items.filter(i=>has(t,i.id)).length,all=n===g.items.length;
+    return `<div class="grp${all?' all':''}"><h3>${part(g.time)}</h3><span>${esc(g.time)} Uhr · ${all?'erledigt':n+' von '+g.items.length}</span></div>`+g.items.map(i=>{
+    const on=has(t,i.id),s=streak(i.id);
+    return `<div class="item${on?' done':''}">
+      <div class="row">
+        <button class="box${on?' on':''}" data-t="${esc(i.id)}" role="checkbox" aria-checked="${on}" aria-label="${esc(i.name)} genommen"><svg viewBox="0 0 30 30"><path d="M7 7L23 23M23 7L7 23"/></svg></button>
+        <div class="nm"><h2>${esc(i.name)}</h2><p>${on?'Heute genommen':'Heute noch offen'}${i.dose?' · '+esc(i.dose):''}</p></div>
+        <div class="st"><div class="num">${s}</div><small>${s===1?'Tag':'Tage'} Streak</small></div>
+      </div>
+    </div>`}).join('')}).join(''):'<p class="empty">Füge unten dein erstes Präparat hinzu, zum Beispiel Magnesium oder Kreatin.</p>';
+  $('list').innerHTML=S.items.map((i,n)=>`<li><span>${esc(i.name)} <small>${esc(i.dose)}</small></span>
+    <input type="time" id="t-${esc(i.id)}" data-time="${esc(i.id)}" value="${esc(i.time)}" aria-label="Uhrzeit für ${esc(i.name)}">
+    <button class="mv" data-up="${n}" aria-label="${esc(i.name)} nach oben" ${n?'':'disabled'}>▲</button>
+    <button class="x" data-del="${esc(i.id)}" aria-label="${esc(i.name)} entfernen">×</button></li>`).join('');
+  $('rems').innerHTML=gs.map(g=>`<li><b>${esc(g.time)}</b><span>${g.items.map(i=>esc(i.name)).join(', ')}</span></li>`).join('');
+}
+
+/* --- Speichern --- */
+const q={};
+async function saveDay(k){
+  cache();if(!db)return;
+  if(q[k])return q[k].again=true;
+  q[k]={again:false};
+  try{do{q[k].again=false;const t=S.days[k]||[];
+    await api('day',{day:k,taken:[...t]})}while(q[k].again)}
+  catch(e){note('Konnte nicht speichern. Bitte später nochmal.')}
+  delete q[k];
+}
+let cfgBusy=null;
+async function saveCfg(){
+  cache();if(!db||!cfgLoaded)return;
+  if(cfgBusy)return cfgBusy.again=true;
+  cfgBusy={again:false};
+  try{do{cfgBusy.again=false;await api('cfg',{items:S.items.map(i=>({...i})),tz:Intl.DateTimeFormat().resolvedOptions().timeZone})}while(cfgBusy.again)}
+  catch(e){note('Konnte nicht speichern.')}
+  cfgBusy=null;
+}
+function toggle(id,k){
+  const a=new Set(S.days[k]||[]);a.has(id)?a.delete(id):a.add(id);
+  S.days[k]=[...a];if(!a.size)delete S.days[k];
+  render();saveDay(k);
+}
+
+/* --- Toast mit Rückgängig --- */
+let undoFn=null,tt;
+function toast(msg,fn){$('tMsg').textContent=msg;undoFn=fn;$('tUndo').style.display=fn?'':'none';$('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('show'),5000)}
+const note=m=>toast(m,null);
+$('tUndo').onclick=()=>{undoFn&&undoFn();undoFn=null;$('toast').classList.remove('show')};
+
+/* --- Events --- */
+$('items').addEventListener('click',e=>{
+  const c=e.target.closest('[data-t]');if(c)toggle(c.dataset.t,key(new Date()));
+});
+$('add').addEventListener('submit',e=>{
+  e.preventDefault();const name=$('nName').value.trim();if(!name)return;
+  S.items.push({id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,dose:$('nDose').value.trim(),time:$('nTime').value||'08:00'});
+  $('nName').value='';$('nDose').value='';render();saveCfg();
+});
+$('list').addEventListener('click',e=>{
+  const d=e.target.closest('[data-del]'),u=e.target.closest('[data-up]');
+  if(d){const n=S.items.findIndex(i=>i.id===d.dataset.del);if(n<0)return;const [it]=S.items.splice(n,1);render();saveCfg();
+    toast(it.name+' entfernt',()=>{S.items.splice(n,0,it);render();saveCfg()})}
+  if(u){const n=+u.dataset.up;if(n>0){[S.items[n-1],S.items[n]]=[S.items[n],S.items[n-1]];render();saveCfg()}}
+});
+$('list').addEventListener('change',e=>{const id=e.target.dataset.time;if(!id||!e.target.value)return;const it=S.items.find(i=>i.id===id);if(it&&it.time!==e.target.value){it.time=e.target.value;render();saveCfg()}});
+
+
+/* --- Tageswechsel --- */
+let lastDay=key(new Date());
+setInterval(()=>{const k=key(new Date());if(k!==lastDay){lastDay=k;render()}},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+
+render();
+
+/* --- Laden & Abgleich --- */
+let loading=false;
+async function load(){
+  if(!KEY){showGate(true);$('sync').textContent='Zugangscode fehlt';return}
+  if(loading)return;loading=true;
+  try{
+    const j=await api('state');showGate(false);cfgLoaded=true;
+    if(!cfgBusy){S.items=(j.items||[]).map(i=>({id:String(i.id),name:String(i.name??''),dose:String(i.dose??''),time:String(i.time||'08:00')}))}
+    const nd={};for(const k in j.days)nd[k]=j.days[k].map(String);
+    for(const k in q)if(S.days[k])nd[k]=S.days[k];else delete nd[k];
+    S.days=nd;cache();render();$('sync').textContent='Gespeichert & synchron auf allen Geräten';
+  }catch(e){if(e.message!=='key')$('sync').textContent='Offline – zeigt letzten Stand'}
+  loading=false;
+}
+$('keyForm').addEventListener('submit',e=>{e.preventDefault();const v=$('keyIn').value.trim();if(!v)return;KEY=v;try{localStorage.setItem('supp.key',v)}catch(e){}load()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+setInterval(()=>{if(!document.hidden)load()},60000);
+load();
+
+/* --- Mitteilungen --- */
+const b64=s=>{const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
+let reg=null;
+async function pushState(){
+  const n=$('pushNote');
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)){
+    n.innerHTML=iOS&&!standalone?'<span class="warn">Zuerst zum Home-Bildschirm hinzufügen</span> (Teilen → „Zum Home-Bildschirm“) und die App dann über das neue Symbol öffnen.':'<span class="warn">Dieser Browser kann keine Mitteilungen.</span>';
+    $('pushOn').hidden=true;$('pushTest').hidden=true;return}
+  reg=reg||await navigator.serviceWorker.register('sw.js');
+  const sub=await reg.pushManager.getSubscription();
+  if(sub&&Notification.permission==='granted'){n.innerHTML='<span class="ok">Mitteilungen sind an</span> auf diesem Gerät.';$('pushOn').hidden=true;$('pushTest').hidden=false;
+    if(KEY)api('sub',{sub:sub.toJSON()}).catch(()=>{})}
+  else if(Notification.permission==='denied'){n.innerHTML='<span class="warn">Mitteilungen sind blockiert.</span> In den iPhone-Einstellungen → Mitteilungen → Supplements erlauben.';$('pushOn').hidden=true;$('pushTest').hidden=true}
+  else{n.textContent='Noch aus.';$('pushOn').hidden=false;$('pushTest').hidden=true}
+}
+$('pushOn').addEventListener('click',async()=>{
+  try{
+    const p=await Notification.requestPermission();if(p!=='granted')return pushState();
+    reg=reg||await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+    const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(CFG.vapid)});
+    await api('sub',{sub:sub.toJSON()});note('Mitteilungen aktiviert');
+  }catch(e){note('Hat nicht geklappt: '+e.message)}
+  pushState();
+});
+$('pushTest').addEventListener('click',async()=>{
+  try{const r=await api('test');note(r.sent?'Test-Mitteilung geschickt':'Kein Gerät angemeldet')}catch(e){note('Fehler: '+e.message)}
+});
+pushState().catch(e=>{$('pushNote').textContent='Mitteilungen: '+e.message});
+}
+</script>
+</body>
+</html>

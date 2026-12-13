@@ -1,0 +1,4 @@
+.secrets.env
+supabase/.temp/
+.DS_Store
+claude-version.html
