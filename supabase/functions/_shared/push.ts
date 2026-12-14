@@ -13,7 +13,13 @@ webpush.setVapidDetails(
   Deno.env.get("VAPID_PRIVATE")!,
 );
 
-export type Item = { id: string; name: string; dose?: string; time: string };
+export type Item = { id: string; name: string; dose?: string; time: string; stock?: number | null; refill?: string | null };
+
+/** Restliche Portionen: Vorrat minus Einnahmen an Tagen nach dem Auffüllen. */
+export function left(i: Item, days: { day: string; taken: string[] }[]): number | null {
+  if (i.stock == null || !i.refill) return null;
+  return i.stock - days.filter((d) => d.day > i.refill! && d.taken.includes(i.id)).length;
+}
 
 /** Schickt eine Mitteilung an alle gespeicherten Geräte; entfernt abgelaufene. */
 export async function pushAll(payload: { title: string; body: string; tag?: string }) {

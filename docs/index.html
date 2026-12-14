@@ -64,6 +64,17 @@ main{padding-top:6px;padding-bottom:36px}
 .st b{display:block;font:400 26px/1 var(--serif)}
 .st span{font-size:12px;color:var(--mute)}
 .it.on .st b{color:var(--chD)}
+.low{margin:14px 0 0;padding:12px 16px;border-radius:14px;background:#fbefe9;color:#9a3d24;font-size:15px}
+.low b{font-weight:600}
+.nm p .lw{color:#b4482c;font-weight:600}
+.nm p .st2{color:var(--chD)}
+.lab{font-size:12px;color:var(--mute);display:block;margin:0 0 2px 2px}
+.list li{flex-wrap:wrap}
+.list li>span{flex:1 1 100%}
+.list .ctl{display:flex;align-items:flex-end;gap:10px;flex:1}
+.list .ctl label{display:block}
+.list input[type=number]{width:96px;height:44px;padding:0 10px}
+select{font:16px var(--sans);height:50px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--ink)}
 .empty{padding:36px 0;color:var(--mute);font:400 18px/1.5 var(--serif)}
 details{border-top:1px solid var(--line)}
 details:last-of-type{border-bottom:1px solid var(--line)}
@@ -82,7 +93,7 @@ input[type=text]{flex:1 1 150px}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
 .list{list-style:none;margin:18px 0 0;padding:0}
 .list li{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--hair)}
-.list li span{flex:1;font:400 18px var(--serif)}
+.list li>span{flex:1 1 100%;font:400 18px var(--serif)}
 .list li small{display:block;font:13px var(--sans);color:var(--mute)}
 .list input[type=time]{width:108px;height:44px;padding:0 8px}
 .x,.mv{width:44px;height:44px;border:0;background:transparent;color:var(--mute);font-size:20px;cursor:pointer;border-radius:22px}
@@ -118,6 +129,7 @@ input[type=text]{flex:1 1 150px}
     <div><b id="allStreak">0</b>Tage alles genommen</div>
     <div><b id="best">0</b>längste Streak</div>
   </div>
+  <div class="low" id="low" hidden></div>
   <div id="sync">Lädt …</div>
 </div></header>
 
@@ -137,6 +149,7 @@ input[type=text]{flex:1 1 150px}
         <input type="text" id="nName" placeholder="Name, z. B. Vitamin D" required aria-label="Name">
         <input type="text" id="nDose" placeholder="Dosis, z. B. 5 g" aria-label="Dosis">
         <input type="time" id="nTime" value="08:00" aria-label="Uhrzeit">
+        <input type="number" id="nStock" min="0" inputmode="numeric" placeholder="Vorrat (Portionen)" aria-label="Vorrat in Portionen" style="flex:1 1 150px">
         <button class="btn" type="submit">Hinzufügen</button>
       </form>
       <ul class="list" id="list"></ul>
@@ -147,6 +160,8 @@ input[type=text]{flex:1 1 150px}
     <div class="dbody">
       <p>Zu jeder Uhrzeit kommt eine Mitteilung, aber nur, wenn dort noch etwas offen ist.</p>
       <ul class="rems" id="rems"></ul>
+      <p style="margin:0 0 8px"><label for="nag">Zweite Erinnerung, wenn noch offen</label></p>
+      <div class="line" style="margin-bottom:18px"><select id="nag"><option value="0">Aus</option><option value="30">nach 30 Minuten</option><option value="60">nach 1 Stunde</option><option value="90">nach 1,5 Stunden</option><option value="120">nach 2 Stunden</option><option value="180">nach 3 Stunden</option></select></div>
       <div class="line">
         <button class="btn" id="pushOn" type="button">Mitteilungen aktivieren</button>
         <button class="btn ghost" id="pushTest" type="button" hidden>Test-Mitteilung</button>
@@ -168,7 +183,7 @@ const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 
-let S={items:[],remind:'08:00',days:{}};
+let S={items:[],remind:'08:00',nag:60,days:{}};
 try{const c=JSON.parse(localStorage.getItem(LS)||'null');if(c&&Array.isArray(c.items))S=Object.assign(S,c)}catch(e){}
 let KEY='';try{KEY=localStorage.getItem('supp.key')||''}catch(e){}
 const hk=new URLSearchParams(location.hash.slice(1)).get('k')||new URLSearchParams(location.search).get('k');
@@ -195,9 +210,13 @@ function best(){
   return b;
 }
 
+function left(i){if(i.stock==null||!i.refill)return null;let n=+i.stock;for(const k in S.days)if(k>i.refill&&S.days[k].includes(i.id))n--;return n}
 const tOf=i=>/^\d\d:\d\d$/.test(i.time||'')?i.time:(S.remind||'08:00');
 function groups(){const m={};for(const i of S.items){i.time=tOf(i);(m[i.time]=m[i.time]||[]).push(i)}return Object.keys(m).sort().map(time=>({time,items:m[time]}))}
 const part=t=>{const h=+t.slice(0,2);return h<11?'Morgens':h<14?'Mittags':h<18?'Nachmittags':'Abends'};
+function sub(i,on){const l=left(i),p=[];if(i.dose)p.push(esc(i.dose));
+  if(l!==null)p.push(l<=0?'<span class="lw">aufgebraucht</span>':l<=7?`<span class="lw">noch ${l} ${l===1?'Tag':'Tage'}</span>`:`<span class="st2">Vorrat ${l}</span>`);
+  return p.join(' · ')||(on?'genommen':'offen')}
 function render(){
   const now=new Date(),t=key(now),hm=pad(now.getHours())+':'+pad(now.getMinutes());
   $('date').textContent=now.toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'});
@@ -215,12 +234,16 @@ function render(){
     const on=has(t,i.id),s=streak(i.id);
     return `<div class="it${on?' on':''}">
         <button class="chk" data-t="${esc(i.id)}" role="checkbox" aria-checked="${on}" aria-label="${esc(i.name)} genommen"><svg viewBox="0 0 22 22"><path d="M5 5L17 17M17 5L5 17"/></svg></button>
-        <div class="nm"><h2>${esc(i.name)}</h2><p>${i.dose?esc(i.dose):(on?'genommen':'offen')}</p></div>
+        <div class="nm"><h2>${esc(i.name)}</h2><p>${sub(i,on)}</p></div>
         <div class="st"><b>${s}</b><span>${s===1?'Tag':'Tage'}</span></div>
       </div>`}).join('')+'</div></section>'}).join(''):'<p class="empty">Noch keine Präparate. Öffne unten „Präparate verwalten“ und füge dein erstes hinzu.</p>';
   if(!tot)$('dItems').open=true;
+  const lows=S.items.map(i=>({i,l:left(i)})).filter(x=>x.l!==null&&x.l<=7);
+  $('low').hidden=!lows.length;$('low').innerHTML=lows.length?'<b>Nachkaufen:</b> '+lows.map(x=>`${esc(x.i.name)} (${x.l<=0?'leer':x.l+' '+(x.l===1?'Tag':'Tage')})`).join(', '):'';
+  if(document.activeElement!==$('nag'))$('nag').value=String(S.nag??60);
   if(!$('list').contains(document.activeElement))$('list').innerHTML=S.items.map((i,n)=>`<li><span>${esc(i.name)}${i.dose?`<small>${esc(i.dose)}</small>`:''}</span>
-    <input type="time" id="t-${esc(i.id)}" data-time="${esc(i.id)}" value="${esc(i.time)}" aria-label="Uhrzeit für ${esc(i.name)}">
+    <div class="ctl"><label><span class="lab">Uhrzeit</span><input type="time" id="t-${esc(i.id)}" data-time="${esc(i.id)}" value="${esc(i.time)}" aria-label="Uhrzeit für ${esc(i.name)}"></label>
+    <label><span class="lab">Vorrat</span><input type="number" min="0" inputmode="numeric" id="s-${esc(i.id)}" data-stock="${esc(i.id)}" value="${left(i)??''}" placeholder="–" aria-label="Vorrat für ${esc(i.name)} in Portionen"></label></div>
     <button class="mv" data-up="${n}" aria-label="${esc(i.name)} nach oben" ${n?'':'disabled'}>▲</button>
     <button class="x" data-del="${esc(i.id)}" aria-label="${esc(i.name)} entfernen">×</button></li>`).join('');
   $('rems').innerHTML=gs.length?gs.map(g=>`<li><b>${esc(g.time)}</b><span>${g.items.map(i=>esc(i.name)).join(', ')}</span></li>`).join(''):'<li>Noch keine Uhrzeiten.</li>';
@@ -242,7 +265,7 @@ async function saveCfg(){
   cache();if(!db||!cfgLoaded)return;
   if(cfgBusy)return cfgBusy.again=true;
   cfgBusy={again:false};
-  try{do{cfgBusy.again=false;await api('cfg',{items:S.items.map(i=>({...i})),tz:Intl.DateTimeFormat().resolvedOptions().timeZone})}while(cfgBusy.again)}
+  try{do{cfgBusy.again=false;await api('cfg',{items:S.items.map(i=>({...i})),nag:S.nag,tz:Intl.DateTimeFormat().resolvedOptions().timeZone})}while(cfgBusy.again)}
   catch(e){note('Konnte nicht speichern.')}
   cfgBusy=null;
 }
@@ -264,8 +287,8 @@ $('items').addEventListener('click',e=>{
 });
 $('add').addEventListener('submit',e=>{
   e.preventDefault();const name=$('nName').value.trim();if(!name)return;
-  S.items.push({id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,dose:$('nDose').value.trim(),time:$('nTime').value||'08:00'});
-  $('nName').value='';$('nDose').value='';render();saveCfg();
+  S.items.push({id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,dose:$('nDose').value.trim(),time:$('nTime').value||'08:00',stock:$('nStock').value===''?null:Math.max(0,Math.round(+$('nStock').value)),refill:$('nStock').value===''?null:key(new Date())});
+  $('nName').value='';$('nDose').value='';$('nStock').value='';render();saveCfg();
 });
 $('list').addEventListener('click',e=>{
   const d=e.target.closest('[data-del]'),u=e.target.closest('[data-up]');
@@ -273,8 +296,12 @@ $('list').addEventListener('click',e=>{
     toast(it.name+' entfernt',()=>{S.items.splice(n,0,it);render();saveCfg()})}
   if(u){const n=+u.dataset.up;if(n>0){[S.items[n-1],S.items[n]]=[S.items[n],S.items[n-1]];render();saveCfg()}}
 });
-$('list').addEventListener('change',e=>{const id=e.target.dataset.time;if(!id||!e.target.value)return;const it=S.items.find(i=>i.id===id);if(it&&it.time!==e.target.value){it.time=e.target.value;render();saveCfg()}});
+$('list').addEventListener('change',e=>{const sid=e.target.dataset.stock;if(sid){const it=S.items.find(i=>i.id===sid);if(!it)return;const v=e.target.value;
+    if(v===''){it.stock=null;it.refill=null}else{it.stock=Math.max(0,Math.round(+v));it.refill=key(new Date())}e.target.blur();render();saveCfg();note('Vorrat gespeichert');return}
+  const id=e.target.dataset.time;if(!id||!e.target.value)return;const it=S.items.find(i=>i.id===id);if(it&&it.time!==e.target.value){it.time=e.target.value;render();saveCfg()}});
 
+
+$('nag').addEventListener('change',e=>{S.nag=+e.target.value;saveCfg();note(S.nag?'Zweite Erinnerung gespeichert':'Zweite Erinnerung aus')});
 
 /* --- Tageswechsel --- */
 let lastDay=key(new Date());
@@ -290,7 +317,7 @@ async function load(){
   if(loading)return;loading=true;
   try{
     const j=await api('state');showGate(false);cfgLoaded=true;
-    if(!cfgBusy){S.items=(j.items||[]).map(i=>({id:String(i.id),name:String(i.name??''),dose:String(i.dose??''),time:String(i.time||'08:00')}))}
+    if(!cfgBusy){S.items=(j.items||[]).map(i=>({id:String(i.id),name:String(i.name??''),dose:String(i.dose??''),time:String(i.time||'08:00'),stock:typeof i.stock==='number'?i.stock:null,refill:typeof i.refill==='string'?i.refill:null}));S.nag=typeof j.nag==='number'?j.nag:60}
     const nd={};for(const k in j.days)nd[k]=j.days[k].map(String);
     for(const k in q)if(S.days[k])nd[k]=S.days[k];else delete nd[k];
     S.days=nd;cache();render();$('sync').textContent='Gespeichert & synchron auf allen Geräten';

@@ -16,13 +16,13 @@ Deno.serve(async (req) => {
     case "state": {
       const since = new Date(Date.now() - 400 * 864e5).toISOString().slice(0, 10);
       const [c, d] = await Promise.all([
-        sb.from("supp_config").select("items, tz").eq("id", 1).maybeSingle(),
+        sb.from("supp_config").select("items, tz, nag").eq("id", 1).maybeSingle(),
         sb.from("supp_days").select("day, taken").gte("day", since),
       ]);
       if (c.error || d.error) return json({ error: (c.error ?? d.error)!.message }, 500);
       const days: Record<string, string[]> = {};
       for (const r of d.data ?? []) if (r.taken?.length) days[r.day] = r.taken;
-      return json({ items: c.data?.items ?? [], tz: c.data?.tz ?? "Europe/Berlin", days });
+      return json({ items: c.data?.items ?? [], tz: c.data?.tz ?? "Europe/Berlin", nag: c.data?.nag ?? 60, days });
     }
     case "day": {
       if (!isDay(b.day) || !Array.isArray(b.taken)) return json({ error: "bad day" }, 400);
@@ -36,9 +36,12 @@ Deno.serve(async (req) => {
       if (!Array.isArray(b.items)) return json({ error: "bad items" }, 400);
       const items: Item[] = b.items.slice(0, 50).map((i: Record<string, unknown>) => ({
         id: str(i.id, 40), name: str(i.name), dose: str(i.dose), time: isTime(i.time) ? String(i.time) : "08:00",
+        stock: typeof i.stock === "number" && isFinite(i.stock) && i.stock >= 0 && i.stock < 100000 ? Math.round(i.stock) : null,
+        refill: isDay(i.refill) ? String(i.refill) : null,
       }));
+      const nag = [0, 30, 60, 90, 120, 180].includes(Number(b.nag)) ? Number(b.nag) : 60;
       const tz = typeof b.tz === "string" && b.tz.length < 60 ? b.tz : "Europe/Berlin";
-      const r = await sb.from("supp_config").upsert({ id: 1, items, tz, updated_at: new Date().toISOString() });
+      const r = await sb.from("supp_config").upsert({ id: 1, items, tz, nag, updated_at: new Date().toISOString() });
       return r.error ? json({ error: r.error.message }, 500) : json({ ok: true });
     }
     case "sub": {
