@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Supplement-Tracker</title>
-<meta name="theme-color" content="#1240e0">
+<meta name="theme-color" content="#0d1120">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,94 +12,116 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0f1f,#eef1ff);--mute:light-dark(#5b6178,#9aa1bd);
---co:#1240e0;--coSoft:light-dark(#eef2ff,#141a33);--line:light-dark(#dfe3f2,#232a45);--acc:#ff5a3c;--band:light-dark(#1240e0,#0f1a4d)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#0d1120;--bg2:#141a2e;--ink:#f3ede2;--mute:#8e93a6;--ch:#d9c49b;--chD:#a8915f;--line:rgba(217,196,155,.18);--hair:rgba(243,237,226,.08);
+--serif:Optima,"Optima Nova","Segoe UI",Candara,"Noto Sans",sans-serif;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif}
-.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.in{max-width:640px;margin:0 auto}
-header{background:var(--band);color:#fff;padding-top:max(28px,env(safe-area-inset-top,0px));padding-bottom:30px}
-header .date{margin:0;font-size:15px;opacity:.8}
-header h1{margin:6px 0 18px;font-size:clamp(34px,9vw,50px);line-height:1.05;font-weight:600}
-.meter{display:flex;gap:6px;height:14px}
-.meter i{flex:1;border-radius:7px;background:rgba(255,255,255,.22)}
-.meter i.on{background:#fff}
-.meter.full i.on{background:var(--acc)}
-.hstats{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:16px;font-size:15px}
-.hstats b{font-family:"Space Grotesk",sans-serif;font-size:26px;font-weight:600;display:block;line-height:1.1}
-main{padding-top:8px;padding-bottom:40px}
-.item{border-bottom:1px solid var(--line);padding:18px 0}
-.row{display:flex;align-items:center;gap:16px}
-.box{flex:none;width:52px;height:52px;border-radius:10px;border:3px solid var(--co);background:transparent;padding:0;cursor:pointer;display:grid;place-items:center;transition:transform .15s}
-.box svg{width:30px;height:30px;stroke:#fff;stroke-width:4;stroke-linecap:round;visibility:hidden}
-.box.on{background:var(--co)}
-.box.on svg{visibility:visible}
-.box:active{transform:scale(.92)}
-.box:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.band{padding-left:max(6vw,20px,env(safe-area-inset-left,0px));padding-right:max(6vw,20px,env(safe-area-inset-right,0px))}
+.in{max-width:560px;margin:0 auto}
+header{padding-top:max(34px,calc(env(safe-area-inset-top,0px) + 18px));padding-bottom:30px;background:radial-gradient(120% 90% at 85% 0%,#1d2542 0%,var(--bg) 70%)}
+.top{display:flex;align-items:center;gap:22px}
+.ttl{flex:1}
+.date{margin:0;font:400 15px var(--sans);color:var(--mute)}
+#wd{margin:2px 0 0;font:400 clamp(36px,10vw,48px)/1.02 var(--serif);letter-spacing:.01em}
+#head{margin:10px 0 0;font:400 17px var(--serif);color:var(--ch)}
+#ring{flex:none;position:relative;width:128px;height:128px}
+#ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+#ring circle{fill:none;stroke-width:5}
+#ring .bgc{stroke:var(--hair)}
+#arc{stroke:var(--ch);stroke-linecap:round;transition:stroke-dasharray .5s ease}
+#frac{position:absolute;inset:0;display:grid;place-items:center;font:400 40px/1 var(--serif)}
+#frac small{font-size:20px;color:var(--mute)}
+#ring.full #frac{color:var(--ch)}
+.stats{display:flex;gap:0;margin-top:28px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stats div{flex:1;padding:14px 0;font-size:14px;color:var(--mute)}
+.stats div+div{border-left:1px solid var(--line);padding-left:20px}
+.stats b{display:block;font:400 30px/1.1 var(--serif);color:var(--ink)}
+#sync{font-size:13px;color:var(--mute);margin-top:12px}
+main{padding-top:6px;padding-bottom:36px}
+.slot{display:grid;grid-template-columns:70px minmax(0,1fr);gap:0 14px;padding-top:22px}
+.when{padding-top:14px}
+.when b{display:block;font:400 22px/1 var(--serif);color:var(--ch)}
+.when span{display:block;margin-top:6px;font-size:13px;color:var(--mute)}
+.slot.due .when span{color:var(--ch)}
+.its{border-left:1px solid var(--line);padding-left:18px;position:relative}
+.its::before{content:"";position:absolute;left:-5px;top:22px;width:9px;height:9px;border-radius:50%;background:var(--bg);border:1px solid var(--ch)}
+.slot.all .its::before{background:var(--ch)}
+.it{display:flex;align-items:center;gap:16px;padding:12px 0}
+.it+.it{border-top:1px solid var(--hair)}
+.chk{flex:none;width:50px;height:50px;border-radius:50%;border:1.5px solid var(--ch);background:transparent;padding:0;cursor:pointer;display:grid;place-items:center;transition:background .2s,transform .15s}
+.chk svg{width:22px;height:22px;stroke:var(--bg);stroke-width:3;stroke-linecap:round;opacity:0;transition:opacity .2s}
+.it.on .chk{background:var(--ch)}
+.it.on .chk svg{opacity:1}
+.chk:active{transform:scale(.92)}
 .nm{flex:1}
-.nm h2{margin:0;font-size:21px;font-weight:600;line-height:1.2}
-.nm p{margin:2px 0 0;color:var(--mute);font-size:14px}
-.st{text-align:right;flex:none}
-.st .num{font-size:30px;font-weight:700;line-height:1;color:var(--co)}
-.item.done .st .num{color:var(--acc)}
-.st small{display:block;color:var(--mute);font-size:13px}
-.empty{padding:40px 0;color:var(--mute)}
-.grp{display:flex;align-items:baseline;justify-content:space-between;margin:26px 0 0;padding-bottom:6px;border-bottom:2px solid var(--ink)}
-.grp h3{margin:0;font:600 24px/1.1 "Space Grotesk",Inter,sans-serif}
-.grp span{color:var(--mute);font-size:15px}
-.grp.all span{color:var(--acc);font-weight:600}
-.list input[type=time]{width:112px;height:44px;padding:0 8px}
-.rems{list-style:none;margin:0 0 16px;padding:0}
-.rems li{display:flex;gap:14px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}
-.rems b{font:600 22px "Space Grotesk",Inter,sans-serif;color:var(--co);flex:none;width:72px}
-section.cfg{background:var(--coSoft);padding-top:28px;padding-bottom:max(40px,env(safe-area-inset-bottom,0px))}
-.cfg h2{margin:0 0 10px;font-size:22px}
-.cfg p{margin:0 0 14px;color:var(--mute);font-size:15px}
-.cfg .blk+.blk{margin-top:32px}
+.nm h2{margin:0;font:400 21px/1.2 var(--serif);transition:color .2s}
+.nm p{margin:3px 0 0;color:var(--mute);font-size:14px}
+.it.on .nm h2{color:var(--mute)}
+.st{flex:none;text-align:right}
+.st b{display:block;font:400 26px/1 var(--serif)}
+.st span{font-size:12px;color:var(--mute)}
+.it.on .st b{color:var(--ch)}
+.empty{padding:36px 0;color:var(--mute);font:400 18px/1.5 var(--serif)}
+details{border-top:1px solid var(--line)}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:64px;font:400 21px var(--serif)}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:300 28px var(--sans);color:var(--ch);transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+.dbody{padding:2px 0 26px}
+.dbody p{margin:0 0 14px;color:var(--mute);font-size:15px}
+section.cfg{padding-top:8px;padding-bottom:max(44px,env(safe-area-inset-bottom,0px))}
 form,.line{display:flex;flex-wrap:wrap;gap:10px}
-input{font:16px Inter,sans-serif;height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-input[type=text]{flex:1 1 160px}
-.btn{height:48px;padding:0 20px;border-radius:24px;border:0;background:var(--co);color:#fff;font:600 16px Inter,sans-serif;cursor:pointer}
-.btn.ghost{background:transparent;color:var(--co);border:2px solid var(--co)}
-.list{list-style:none;margin:16px 0 0;padding:0}
-.list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
-.list li span{flex:1}
-.list li small{color:var(--mute)}
-.x{width:44px;height:44px;border-radius:22px;border:0;background:transparent;color:var(--mute);font-size:22px;cursor:pointer}
-.mv{width:36px;height:44px;border:0;background:transparent;color:var(--mute);font-size:17px;cursor:pointer}
-.note{font-size:14px;color:var(--mute);margin-top:10px}
+input{font:16px var(--sans);height:50px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);color-scheme:dark}
+input::placeholder{color:var(--mute)}
+input[type=text]{flex:1 1 150px}
+.btn{height:50px;padding:0 24px;border-radius:25px;border:0;background:var(--ch);color:var(--bg);font:600 16px var(--sans);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ch);border:1px solid var(--ch)}
+.list{list-style:none;margin:18px 0 0;padding:0}
+.list li{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--hair)}
+.list li span{flex:1;font:400 18px var(--serif)}
+.list li small{display:block;font:13px var(--sans);color:var(--mute)}
+.list input[type=time]{width:108px;height:44px;padding:0 8px}
+.x,.mv{width:44px;height:44px;border:0;background:transparent;color:var(--mute);font-size:20px;cursor:pointer;border-radius:22px}
+.mv{width:36px;font-size:15px}
+.mv:disabled{opacity:.25}
+.rems{list-style:none;margin:0 0 18px;padding:0}
+.rems li{display:flex;gap:16px;align-items:baseline;padding:10px 0;border-top:1px solid var(--hair)}
+.rems b{font:400 22px var(--serif);color:var(--ch);flex:none;width:70px}
+.note{font-size:14px;color:var(--mute);margin-top:12px}
+:focus-visible{outline:2px solid var(--ch);outline-offset:3px}
 #toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 10px 10px 18px;border-radius:26px;display:none;align-items:center;gap:12px;font-size:15px;z-index:5;max-width:calc(100vw - 32px)}
 #toast.show{display:flex}
-#toast button{background:transparent;border:0;color:var(--acc);font:600 15px Inter,sans-serif;height:36px;padding:0 10px;cursor:pointer}
-#sync{font-size:13px;opacity:.75;margin-top:14px}
+#toast button{background:transparent;border:0;color:var(--chD);font:600 15px var(--sans);height:36px;padding:0 10px;cursor:pointer}
 #gate{display:none}#gate.show{display:block}
-.ok{color:var(--co);font-weight:600}
-.warn{color:var(--acc);font-weight:600}
+#gate h2{font:400 24px var(--serif);margin:0 0 8px}
+.ok{color:var(--ch);font-weight:600}
+.warn{color:#f0a58f;font-weight:600}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header class="band"><div class="in">
-  <p class="date" id="date">Heute</p>
-  <h1 id="head">Supplements</h1>
-  <div class="meter" id="meter"></div>
-  <div class="hstats">
-    <div><b class="num" id="allStreak">0</b>Tage alles genommen</div>
-    <div><b class="num" id="best">0</b>längste Streak</div>
+  <div class="top">
+    <div class="ttl">
+      <p class="date" id="date">Heute</p>
+      <h1 id="wd">Heute</h1>
+      <p id="head">Supplements</p>
+    </div>
+    <div id="ring" role="img" aria-label="Fortschritt heute"><svg viewBox="0 0 120 120"><circle class="bgc" cx="60" cy="60" r="54"/><circle id="arc" cx="60" cy="60" r="54" stroke-dasharray="0 400"/></svg><div id="frac">–</div></div>
+  </div>
+  <div class="stats">
+    <div><b id="allStreak">0</b>Tage alles genommen</div>
+    <div><b id="best">0</b>längste Streak</div>
   </div>
   <div id="sync">Lädt …</div>
 </div></header>
 
 <section class="band" id="gate"><div class="in" style="padding:28px 0">
-  <h2 style="font:600 24px 'Space Grotesk',Inter,sans-serif;margin:0 0 8px">Zugangscode eingeben</h2>
+  <h2>Zugangscode eingeben</h2>
   <p style="margin:0 0 14px;color:var(--mute)">Einmalig nötig, damit nur du deine Daten siehst.</p>
   <form id="keyForm"><input type="text" id="keyIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Code" aria-label="Zugangscode"><button class="btn" type="submit">Speichern</button></form>
 </div></section>
@@ -107,26 +129,30 @@ input[type=text]{flex:1 1 160px}
 <main class="band"><div class="in" id="items"></div></main>
 
 <section class="cfg band"><div class="in">
-  <div class="blk">
-    <h2>Präparate</h2>
-    <form id="add">
-      <input type="text" id="nName" placeholder="Name, z. B. Vitamin D" required aria-label="Name">
-      <input type="text" id="nDose" placeholder="Dosis, z. B. 5 g" aria-label="Dosis">
-      <input type="time" id="nTime" value="08:00" aria-label="Uhrzeit">
-      <button class="btn" type="submit">Hinzufügen</button>
-    </form>
-    <ul class="list" id="list"></ul>
-  </div>
-  <div class="blk">
-    <h2>Mitteilungen</h2>
-    <p>Zu jeder Uhrzeit bekommst du eine Mitteilung, aber nur, wenn dort noch etwas offen ist. Die Uhrzeit änderst du direkt beim Präparat.</p>
-    <ul class="rems" id="rems"></ul>
-    <div class="line">
-      <button class="btn" id="pushOn" type="button">Mitteilungen aktivieren</button>
-      <button class="btn ghost" id="pushTest" type="button" hidden>Test-Mitteilung</button>
+  <details id="dItems">
+    <summary>Präparate verwalten</summary>
+    <div class="dbody">
+      <form id="add">
+        <input type="text" id="nName" placeholder="Name, z. B. Vitamin D" required aria-label="Name">
+        <input type="text" id="nDose" placeholder="Dosis, z. B. 5 g" aria-label="Dosis">
+        <input type="time" id="nTime" value="08:00" aria-label="Uhrzeit">
+        <button class="btn" type="submit">Hinzufügen</button>
+      </form>
+      <ul class="list" id="list"></ul>
     </div>
-    <div class="note" id="pushNote"></div>
-  </div>
+  </details>
+  <details>
+    <summary>Mitteilungen</summary>
+    <div class="dbody">
+      <p>Zu jeder Uhrzeit kommt eine Mitteilung, aber nur, wenn dort noch etwas offen ist.</p>
+      <ul class="rems" id="rems"></ul>
+      <div class="line">
+        <button class="btn" id="pushOn" type="button">Mitteilungen aktivieren</button>
+        <button class="btn ghost" id="pushTest" type="button" hidden>Test-Mitteilung</button>
+      </div>
+      <div class="note" id="pushNote"></div>
+    </div>
+  </details>
 </div></section>
 
 <div id="toast" role="status"><span id="tMsg"></span><button id="tUndo" type="button">Rückgängig</button></div>
@@ -172,30 +198,31 @@ const tOf=i=>/^\d\d:\d\d$/.test(i.time||'')?i.time:(S.remind||'08:00');
 function groups(){const m={};for(const i of S.items){i.time=tOf(i);(m[i.time]=m[i.time]||[]).push(i)}return Object.keys(m).sort().map(time=>({time,items:m[time]}))}
 const part=t=>{const h=+t.slice(0,2);return h<11?'Morgens':h<14?'Mittags':h<18?'Nachmittags':'Abends'};
 function render(){
-  const now=new Date(),t=key(now);
-  $('date').textContent=now.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+  const now=new Date(),t=key(now),hm=pad(now.getHours())+':'+pad(now.getMinutes());
+  $('date').textContent=now.toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'});
+  $('wd').textContent=now.toLocaleDateString('de-DE',{weekday:'long'});
   const done=S.items.filter(i=>has(t,i.id)).length,tot=S.items.length;
-  $('head').textContent=tot===0?'Noch nichts angelegt':done===tot?'Alles genommen':`${done} von ${tot} genommen`;
-  const m=$('meter');m.className='meter'+(tot&&done===tot?' full':'');
-  m.innerHTML=S.items.map(i=>`<i class="${has(t,i.id)?'on':''}"></i>`).join('');
+  $('head').textContent=tot===0?'Noch nichts angelegt':done===tot?'Alles genommen':(tot-done)+' noch offen';
+  const C=2*Math.PI*54;$('arc').setAttribute('stroke-dasharray',`${tot?C*done/tot:0} ${C}`);
+  $('ring').classList.toggle('full',!!tot&&done===tot);
+  $('frac').innerHTML=tot?`<span>${done}<small>/${tot}</small></span>`:'–';
   $('allStreak').textContent=allStreak();$('best').textContent=best();
   const gs=groups();
   $('items').innerHTML=tot?gs.map(g=>{
-    const n=g.items.filter(i=>has(t,i.id)).length,all=n===g.items.length;
-    return `<div class="grp${all?' all':''}"><h3>${part(g.time)}</h3><span>${esc(g.time)} Uhr · ${all?'erledigt':n+' von '+g.items.length}</span></div>`+g.items.map(i=>{
+    const n=g.items.filter(i=>has(t,i.id)).length,all=n===g.items.length,due=!all&&g.time<=hm;
+    return `<section class="slot${all?' all':''}${due?' due':''}"><div class="when"><b>${esc(g.time)}</b><span>${all?'erledigt':due?'fällig':part(g.time)}</span></div><div class="its">`+g.items.map(i=>{
     const on=has(t,i.id),s=streak(i.id);
-    return `<div class="item${on?' done':''}">
-      <div class="row">
-        <button class="box${on?' on':''}" data-t="${esc(i.id)}" role="checkbox" aria-checked="${on}" aria-label="${esc(i.name)} genommen"><svg viewBox="0 0 30 30"><path d="M7 7L23 23M23 7L7 23"/></svg></button>
-        <div class="nm"><h2>${esc(i.name)}</h2><p>${on?'Heute genommen':'Heute noch offen'}${i.dose?' · '+esc(i.dose):''}</p></div>
-        <div class="st"><div class="num">${s}</div><small>${s===1?'Tag':'Tage'} Streak</small></div>
-      </div>
-    </div>`}).join('')}).join(''):'<p class="empty">Füge unten dein erstes Präparat hinzu, zum Beispiel Magnesium oder Kreatin.</p>';
-  $('list').innerHTML=S.items.map((i,n)=>`<li><span>${esc(i.name)} <small>${esc(i.dose)}</small></span>
+    return `<div class="it${on?' on':''}">
+        <button class="chk" data-t="${esc(i.id)}" role="checkbox" aria-checked="${on}" aria-label="${esc(i.name)} genommen"><svg viewBox="0 0 22 22"><path d="M5 5L17 17M17 5L5 17"/></svg></button>
+        <div class="nm"><h2>${esc(i.name)}</h2><p>${i.dose?esc(i.dose):(on?'genommen':'offen')}</p></div>
+        <div class="st"><b>${s}</b><span>${s===1?'Tag':'Tage'}</span></div>
+      </div>`}).join('')+'</div></section>'}).join(''):'<p class="empty">Noch keine Präparate. Öffne unten „Präparate verwalten“ und füge dein erstes hinzu.</p>';
+  if(!tot)$('dItems').open=true;
+  if(!$('list').contains(document.activeElement))$('list').innerHTML=S.items.map((i,n)=>`<li><span>${esc(i.name)}${i.dose?`<small>${esc(i.dose)}</small>`:''}</span>
     <input type="time" id="t-${esc(i.id)}" data-time="${esc(i.id)}" value="${esc(i.time)}" aria-label="Uhrzeit für ${esc(i.name)}">
     <button class="mv" data-up="${n}" aria-label="${esc(i.name)} nach oben" ${n?'':'disabled'}>▲</button>
     <button class="x" data-del="${esc(i.id)}" aria-label="${esc(i.name)} entfernen">×</button></li>`).join('');
-  $('rems').innerHTML=gs.map(g=>`<li><b>${esc(g.time)}</b><span>${g.items.map(i=>esc(i.name)).join(', ')}</span></li>`).join('');
+  $('rems').innerHTML=gs.length?gs.map(g=>`<li><b>${esc(g.time)}</b><span>${g.items.map(i=>esc(i.name)).join(', ')}</span></li>`).join(''):'<li>Noch keine Uhrzeiten.</li>';
 }
 
 /* --- Speichern --- */
@@ -250,7 +277,7 @@ $('list').addEventListener('change',e=>{const id=e.target.dataset.time;if(!id||!
 
 /* --- Tageswechsel --- */
 let lastDay=key(new Date());
-setInterval(()=>{const k=key(new Date());if(k!==lastDay){lastDay=k;render()}},30000);
+setInterval(()=>{const k=key(new Date());lastDay=k;render()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 
 render();
